@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const { connectDB ,getDB} = require('./db');
-
+const { ObjectId } = require('mongodb');
 require('dotenv').config();
 
 const app = express();
@@ -58,6 +58,32 @@ app.post('/api/recipes', async (req, res) => {
         console.error(error);
         res.status(500).json({
             message: 'Fehler beim Speichern des Rezepts'
+        });
+    }
+});
+app.delete('/api/recipes/:id', async (req, res) => {
+    try {
+        const db = getDB();
+
+        const id = req.params.id;
+
+        const result = await db
+            .collection('recipes')
+            .deleteOne({ _id: new ObjectId(id) });
+
+        if (result.deletedCount === 0) {
+            return res.status(404).json({
+                message: 'Rezept nicht gefunden'
+            });
+        }
+
+        res.json({
+            message: 'Rezept erfolgreich gelöscht'
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            message: 'Fehler beim Löschen des Rezepts'
         });
     }
 });
