@@ -3,7 +3,7 @@ const cors = require('cors');
 const { connectDB ,getDB} = require('./db');
 const { ObjectId } = require('mongodb');
 require('dotenv').config();
-
+const { validateRecipe, validateIngredients } = require('./validation');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -46,6 +46,14 @@ app.post('/api/recipes', async (req, res) => {
 
         const recipe = req.body;
 
+        const validationError = validateRecipe(recipe);
+
+        if (validationError) {
+            return res.status(400).json({
+                message: validationError
+            });
+        }
+
         const result = await db
             .collection('recipes')
             .insertOne(recipe);
@@ -54,6 +62,7 @@ app.post('/api/recipes', async (req, res) => {
             message: 'Rezept erfolgreich gespeichert',
             recipeId: result.insertedId
         });
+
     } catch (error) {
         console.error(error);
         res.status(500).json({
@@ -88,17 +97,19 @@ app.delete('/api/recipes/:id', async (req, res) => {
     }
 });
 app.put('/api/recipes/:id', async (req, res) => {
-    try {
-        const db = getDB();
+     try {
+            const db = getDB();
 
-        const id = req.params.id;
-        const { ingredients } = req.body;
+            const id = req.params.id;
+            const { ingredients } = req.body;
 
-        if (!Array.isArray(ingredients)) {
-            return res.status(400).json({
-                message: 'ingredients muss ein Array sein'
-            });
-        }
+            const validationError = validateIngredients(ingredients);
+
+            if (validationError) {
+                return res.status(400).json({
+                    message: validationError
+                });
+            }
 
         const result = await db
             .collection('recipes')
