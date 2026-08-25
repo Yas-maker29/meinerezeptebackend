@@ -87,4 +87,45 @@ app.delete('/api/recipes/:id', async (req, res) => {
         });
     }
 });
+app.put('/api/recipes/:id', async (req, res) => {
+    try {
+        const db = getDB();
+
+        const id = req.params.id;
+        const { ingredients } = req.body;
+
+        if (!Array.isArray(ingredients)) {
+            return res.status(400).json({
+                message: 'ingredients muss ein Array sein'
+            });
+        }
+
+        const result = await db
+            .collection('recipes')
+            .updateOne(
+                { _id: new ObjectId(id) },
+                {
+                    $set: {
+                        ingredients: ingredients
+                    }
+                }
+            );
+
+        if (result.matchedCount === 0) {
+            return res.status(404).json({
+                message: 'Rezept nicht gefunden'
+            });
+        }
+
+        res.json({
+            message: 'Zutaten erfolgreich aktualisiert'
+        });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            message: 'Fehler beim Aktualisieren der Zutaten'
+        });
+    }
+});
 startServer();
