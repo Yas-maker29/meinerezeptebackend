@@ -40,4 +40,25 @@ app.get('/api/recipes', async (req, res) => {
         });
     }
 });
+app.post('/api/recipes', async (req, res) => {
+    try {
+        const db = getDB();
+
+        const recipe = req.body;
+
+        const result = await db
+            .collection('recipes')
+            .insertOne(recipe);
+
+        res.status(201).json({
+            message: 'Rezept erfolgreich gespeichert',
+            recipeId: result.insertedId
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            message: 'Fehler beim Speichern des Rezepts'
+        });
+    }
+});
 startServer();
