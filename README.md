@@ -331,32 +331,3 @@ Eine geeignete transparente Formulierung für eine Projektpräsentation lautet:
 
 > Bei der Entwicklung wurde künstliche Intelligenz unterstützend für Codeverbesserungen, Fehlersuche und Dokumentation verwendet. Die KI hat keine eigenständige Laufzeitfunktion im Backend. Der erzeugte beziehungsweise vorgeschlagene Code wurde vom Entwickler geprüft, angepasst und durch manuelle API-Tests validiert.
 
-## Auffälligkeiten und mögliche Verbesserungen
-
-Die aktuelle Implementierung erfüllt die grundlegenden CRUD-Anforderungen. Für einen produktiven Einsatz sollten jedoch einige Punkte weiterentwickelt werden.
-
-Erstens sollte `.env` in `.gitignore` ergänzt werden, damit Zugangsdaten nicht versehentlich versioniert werden. Zweitens sollte die Fehlerbehandlung bei ungültigen MongoDB-IDs verbessert werden. Der Controller erstellt bei `PUT` und `DELETE` direkt eine `ObjectId`; eine formal ungültige ID führt dadurch in den allgemeinen Fehlerpfad und kann als `500` erscheinen, obwohl eigentlich eine `400`-Antwort geeigneter wäre.
-
-Außerdem sollte eine automatisierte Test-Suite eingerichtet und das npm-Skript `test` entsprechend angepasst werden. Für die API wären zusätzlich Tests für ungültige IDs, leere Namen, leere Zutatenlisten, nicht vorhandene Rezepte und Datenbankfehler sinnvoll.
-
-In `package.json` sind neben `mongodb` auch `mongoose` und das Paket `mangodb` eingetragen. Der gelesene Anwendungscode verwendet den nativen `mongodb`-Treiber, aber weder `mongoose` noch `mangodb`. Vor einer produktiven Veröffentlichung sollte geprüft werden, ob die ungenutzten beziehungsweise vermutlich versehentlich eingetragenen Abhängigkeiten entfernt werden können.
-
-Weitere sinnvolle Ausbaustufen sind eine zentrale Fehler-Middleware, strukturierte Protokollierung, eine Begrenzung der Request-Größe, ein genaueres CORS-Konzept, Pagination für viele Rezepte sowie eine Authentifizierung und Autorisierung für geschützte Rezeptdaten.
-
-## Lizenz und Projektstatus
-
-In `package.json` ist derzeit die Lizenz `ISC` eingetragen. Der Projektstatus entspricht einer funktionsfähigen Entwicklungsbasis für ein Rezept-Backend. Vor einer Veröffentlichung oder einem produktiven Deployment sollten insbesondere Sicherheit, automatisierte Tests und die Konfiguration der Datenbankzugänge weiter geprüft werden.
-
-## Autor
-
-**Autor:** `<DEIN NAME>`  
-**Projekt:** MeinRezepteBackend  
-**Version:** 1.0.0
-
-## Referenzen
-
-[1]: https://nodejs.org/docs/latest/api/ "Node.js-Dokumentation"
-[2]: https://expressjs.com/ "Express-Dokumentation"
-[3]: https://www.mongodb.com/docs/drivers/node/current/ "MongoDB Node.js Driver-Dokumentation"
-[4]: https://www.npmjs.com/package/dotenv "dotenv auf npm"
-[5]: https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS "MDN: Cross-Origin Resource Sharing"
